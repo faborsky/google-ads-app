@@ -20,6 +20,7 @@ def cmd_campaigns(args: argparse.Namespace) -> None:
     gaql = f"""
         SELECT campaign.id, campaign.name, campaign.status,
                campaign.advertising_channel_type, campaign.bidding_strategy_type,
+               campaign.ai_max_setting.enable_ai_max,
                campaign_budget.amount_micros
         FROM campaign
         {where}
@@ -31,6 +32,7 @@ def cmd_campaigns(args: argparse.Namespace) -> None:
         "name": r.campaign.name,
         "status": r.campaign.status.name,
         "bidding_strategy": r.campaign.bidding_strategy_type.name,
+        "ai_max": bool(r.campaign.ai_max_setting.enable_ai_max),
         "daily_budget": _micros(r.campaign_budget.amount_micros),
     } for r in rows]
 
@@ -42,7 +44,8 @@ def cmd_campaigns(args: argparse.Namespace) -> None:
         return
     for c in out:
         print(f"{c['id']:>12}  {c['status']:<8}  budget {c['daily_budget']:>10,.0f}  "
-              f"{c['bidding_strategy']:<22}  {c['name']}")
+              f"{c['bidding_strategy']:<22}  {c['name']}"
+              f"{'  ⚠️ AI Max ON' if c['ai_max'] else ''}")
 
 
 def cmd_campaign_status(args: argparse.Namespace) -> None:
@@ -173,6 +176,9 @@ def cmd_campaign_create(args: argparse.Namespace) -> None:
     c.contains_eu_political_advertising = (
         client.enums.EuPoliticalAdvertisingStatusEnum.DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING
     )
+    # AI Max stays OFF, explicitly: the API default is off today, but the web UI and
+    # Google Ads Editor 2.14+ preselect it for new Search campaigns — don't depend on a default.
+    c.ai_max_setting.enable_ai_max = False
     if getattr(args, "presence_only", False):
         # Default is PRESENCE_OR_INTEREST: people merely interested in the location see ads too.
         c.geo_target_type_setting.positive_geo_target_type = (
@@ -201,7 +207,8 @@ def cmd_campaign_create(args: argparse.Namespace) -> None:
           f"jazyk: {', '.join(lang_ids) or '— (všechny!)'}")
     print(f"      partneři Vyhledávací sítě: "
           f"{'ne' if getattr(args, 'no_search_partners', False) else 'ano'}  "
-          f"lokalita: {'jen přítomnost' if getattr(args, 'presence_only', False) else 'přítomnost nebo zájem'}")
+          f"lokalita: {'jen přítomnost' if getattr(args, 'presence_only', False) else 'přítomnost nebo zájem'}  "
+          f"AI Max: vypnuto")
 
     service = client.get_service("GoogleAdsService")
     request = client.get_type("MutateGoogleAdsRequest")

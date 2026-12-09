@@ -17,7 +17,9 @@ The repo also ships a [Claude Code skill](#claude-code-skill-google-ads) that wr
 
 ## 🆕 What's new
 
-Current version **2.3.0**: **no developer token needed any more** (Google sunset developer tokens on 2026-09-09; the access level now belongs to your Cloud project, the setup guide below is rewritten for it), library 35 (API stays on v25), `bidding-set --portfolio` attaches a campaign to a portfolio bid strategy, `campaign-create --no-search-partners` / `--presence-only`, **Windows** fixes (Git Bash venv, UTF-8 output through a pipe) and clearer errors for Explorer access and new accounts under an MCC. Thanks to the contributors who reported and sent these.
+Current version **2.4.0**: **AI Max stays off unless you want it.** The web UI and Google Ads Editor 2.14+ preselect AI Max for new Search campaigns (Google then also targets beyond your keywords and can rewrite texts and landing pages). `campaign-create` now sets it to off explicitly, `campaigns` flags campaigns with AI Max on and `pulse` warns about them. Switching it on or off stays in the UI.
+
+2.3.0: **no developer token needed any more** (Google sunset developer tokens on 2026-09-09; the access level now belongs to your Cloud project, the setup guide below is rewritten for it), library 35 (API stays on v25), `bidding-set --portfolio` attaches a campaign to a portfolio bid strategy, `campaign-create --no-search-partners` / `--presence-only`, **Windows** fixes (Git Bash venv, UTF-8 output through a pipe) and clearer errors for Explorer access and new accounts under an MCC. Thanks to the contributors who reported and sent these.
 
 2.2.0, the **pre-release audit**: API moved to **v25** (library 31.4), **fixed silent no-op updates** (`bidding-set max_conversions`/`manual_cpc`, `device-bid --modifier 0` and `conversion-update --primary no` used to do nothing, because the update mask dropped fields set to their default value), **quota measured over a sliding 24 h window** (the way Google measures it, not by calendar day), `./run.sh auth` **writes the refresh token straight into `.env`** (the token no longer passes through the terminal or a chat), **service account** as an alternative to OAuth (no browser, no 7-day expiry), clean error messages instead of tracebacks (expired token, unapproved developer token…), `--json` also works after the command, no more hardcoded `LIMIT 500` in `pmax-search-terms`, an **offline test suite (107 tests)** that validates every write against the real API v25 types, MIT license. Before that, 2.1.0 (visual signature) and 2.0.0 (big refresh, 19 → **85 commands**). Full history: **[CHANGELOG.md](CHANGELOG.md)**.
 
@@ -203,7 +205,7 @@ The **target account's customer ID** is a positional argument of most commands (
 
 | Command | Description |
 |--------|-------|
-| `pulse <cid> [--days N] [--no-compare]` | **Account overview in 5 operations**: totals, per campaign, deltas vs. the previous window, top movers, optimization score, number of recommendations, policy problems + warnings (broken measurement, capped budgets). Default window is 7 days ending yesterday |
+| `pulse <cid> [--days N] [--no-compare]` | **Account overview in 5 operations**: totals, per campaign, deltas vs. the previous window, top movers, optimization score, number of recommendations, policy problems + warnings (broken measurement, capped budgets, **AI Max switched on**). Default window is 7 days ending yesterday |
 | `query <cid> --gaql "…"` | Any GAQL query (the core of reporting) |
 | `report <cid> --entity campaign\|ad_group\|keyword --from --to` | Preset performance report |
 | `changes <cid> [--days N] [--sweep] [--limit N]` | Who changed what (≤30 days, old→new, author); `--sweep` = cheap overview of what moved (≤90 days). The API requires a LIMIT here (default 200, max 10,000); when the result hits it, the CLI warns |
@@ -221,8 +223,8 @@ The **target account's customer ID** is a positional argument of most commands (
 
 | Command | Description |
 |--------|-------|
-| `campaigns <cid> [--status]` | List search campaigns |
-| `campaign-create <cid> --name --budget [--bidding] [--target-cpa] [--target-roas] [--geo] [--language] [--no-search-partners] [--presence-only]` | New SEARCH campaign + budget + geo/language atomically, **starts PAUSED** (default targeting: Czech Republic + Czech; search partners on and "presence or interest" unless you switch them off) |
+| `campaigns <cid> [--status]` | List search campaigns (flags campaigns with AI Max on) |
+| `campaign-create <cid> --name --budget [--bidding] [--target-cpa] [--target-roas] [--geo] [--language] [--no-search-partners] [--presence-only]` | New SEARCH campaign + budget + geo/language atomically, **starts PAUSED** (default targeting: Czech Republic + Czech; search partners on and "presence or interest" unless you switch them off; **AI Max is always set to off**) |
 | `campaign-status <cid> <id> --status enabled\|paused\|removed [--force]` | Enable / pause / delete (delete only from PAUSED!) |
 | `bidding-set <cid> <id> --strategy … [--target-cpa] [--target-roas]` | Bidding: `manual_cpc`, `max_conversions`, `max_conversion_value`, `target_cpa`, `target_roas` |
 | `bidding-set <cid> <id> --portfolio <bidding_strategy_id>` | Attach the campaign to an existing portfolio bidding strategy (the target is set on the portfolio) |
@@ -455,6 +457,6 @@ Something broken or missing? Open a **GitHub Issue**. Pull requests are welcome.
 
 ## Author
 
-[Jindřich Fáborský](https://www.faborsky.com), marketer and educator from Prague. I teach marketers to build their own tools with AI.
+[Jindřich Fáborský](https://www.faborsky.com), marketer and educator from Brno, Czech Republic. I teach marketers to build their own tools with AI.
 
 Google Ads App started as teaching material for my course on vibe coding in marketing, as an example of a tool you build for your everyday campaign work that then saves you hours of routine.

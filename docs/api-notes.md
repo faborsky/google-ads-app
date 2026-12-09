@@ -97,6 +97,13 @@ Známý problém (Google, po 9. 9. 2026): některé nově povýšené projekty d
 - Device: campaign criterion `device.type` + `bid_modifier` 0.1–10.0; **`bid_modifier = 0` = zařízení vypnout** (ekvivalent −100 % v UI; negativní device kritéria neexistují). Existující kritérium se updatuje (bid_modifier je výjimka z immutability) — a 0 musí být v masce explicitně (viz Mutace).
 - Demografie (věk/pohlaví/příjem): ad_group_criterion, positive i negative.
 
+## AI Max (Search)
+
+- `campaign.ai_max_setting.enable_ai_max` — přes API je u nové kampaně **vypnutý, dokud ho nenastavíš** („false or cleared → no AI Max features serve"); `TEXT_ASSET_AUTOMATION` i `FINAL_URL_EXPANSION_TEXT_ASSET_AUTOMATION` jsou u Search výchozí OPTED_OUT. Ověřeno 2026-12-07 (reference v25/v26 + živý účet: kampaně založené CLI mají pole nenastavené).
+- **Web UI a Google Ads Editor 2.14+ ho u nové Search kampaně předvolí zapnutý** (UI i s přepisem textů a rozšířením cílové URL). K 1. 9. 2026 Google navíc migroval kampaně s campaign-level broad match / automaticky vytvářenými podklady (čas migrace: `campaign.broad_match_migration_date_time`, `campaign.aca_migration_date_time`, v25+).
+- CLI proto: `campaign-create` posílá `enable_ai_max = False` výslovně; `campaigns` a `pulse` zapnutý AI Max hlásí (pulse bez operace navíc — pole je v existujícím dotazu). Zapnutí/vypnutí CLI nedělá (UI).
+- `campaign.keyword_match_type = BROAD` je deprecated (`CANNOT_SET_CAMPAIGN_KEYWORD_MATCH_TYPE`) — CLI ho nepoužívá.
+
 ## Negativa & shared sets
 
 - Úrovně: sestava (ad_group_criterion), kampaň (campaign_criterion), **shared set** (SharedSet typu NEGATIVE_KEYWORDS → SharedCriterion → CampaignSharedSet), **účet** (SharedSet typu ACCOUNT_LEVEL_NEGATIVE_KEYWORDS připojený přes `CustomerNegativeCriterion.negative_keyword_list` — přímé keyword pole na CustomerNegativeCriterion NEEXISTUJE).

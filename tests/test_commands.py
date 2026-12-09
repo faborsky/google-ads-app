@@ -48,6 +48,9 @@ def test_campaign_create_is_atomic_paused_search_with_geo_language(recorder):
     # defaults unchanged: search partners on, presence-or-interest (setting left unset)
     assert camp.network_settings.target_search_network is True
     assert not camp._pb.HasField("geo_target_type_setting")
+    # AI Max is switched off explicitly, not left to the API default
+    assert camp.ai_max_setting._pb.HasField("enable_ai_max")
+    assert camp.ai_max_setting.enable_ai_max is False
 
 
 def test_campaign_create_no_search_partners_and_presence_only(recorder):
@@ -697,3 +700,11 @@ def test_field_mask_never_names_a_bare_empty_message(fake_client):
     camp._pb.target_spend.SetInParent()   # empty TargetSpend, not in the explicit map
     paths = list(_field_mask(fake_client, camp).paths)
     assert "target_spend" not in paths and "target_spend.target_spend_micros" in paths
+
+
+def test_pulse_warns_when_ai_max_is_on(recorder, row_factory, capsys):
+    recorder.rows = [row_factory(**{"campaign.id": 7, "campaign.name": "SEA_X", "campaign.status": 2,
+                                    "campaign.ai_max_setting.enable_ai_max": True})]
+    pulse.cmd_pulse(ns(days=None, date_from=None, date_to=None, no_compare=True, json=False))
+    assert "campaign.ai_max_setting.enable_ai_max" in recorder.calls[0]["request"]["query"]
+    assert "AI Max zapnutý: SEA_X" in capsys.readouterr().out

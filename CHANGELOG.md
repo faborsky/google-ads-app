@@ -2,6 +2,21 @@
 
 Verze aplikace je v `gads/__init__.py` (`__version__`, SemVer). Formát vychází z [Keep a Changelog](https://keepachangelog.com/). Datum je vydání dané verze.
 
+## [2.4.0] — 2026-12-09 — AI Max pod kontrolou 🛑
+
+### Přidáno
+- **`campaign-create` posílá `ai_max_setting.enable_ai_max = false` výslovně.** Přes API je
+  AI Max u nové kampaně dnes vypnutý, ale web UI a Google Ads Editor 2.14+ ho u nové Search
+  kampaně předvolí zapnutý (i s přepisem textů a rozšířením cílové URL), takže CLI na výchozí
+  hodnotu nespoléhá. Dry-run plán to vypíše („AI Max: vypnuto").
+- **`campaigns` označí kampaně se zapnutým AI Max** (`⚠️ AI Max ON`, v `--json` pole `ai_max`).
+- **`pulse` varuje u aktivních kampaní se zapnutým AI Max** (bez operace navíc, pole je
+  v existujícím dotazu).
+- `docs/api-notes.md`: sekce AI Max (výchozí hodnoty v API vs. UI, migrace broad match / ACA
+  k 1. 9. 2026, deprecated `campaign.keyword_match_type = BROAD`).
+
+Zapínání a vypínání AI Max u existujících kampaní CLI nedělá, zůstává v UI.
+
 ## [2.3.0] — 2026-11-01 — Bez developer tokenu, portfolio bidding, Windows 🪟
 
 Vyřízené příspěvky z GitHubu (PR #3, issues #1 a #2). Díky petremargineanu, zilien1 a Valis1978.

@@ -22,6 +22,7 @@ def _campaign_metrics(client, cid, account, date_from, date_to) -> dict[str, dic
     gaql = f"""
         SELECT campaign.id, campaign.name, campaign.status,
                campaign.optimization_score, campaign.advertising_channel_type,
+               campaign.ai_max_setting.enable_ai_max,
                campaign_budget.amount_micros,
                metrics.impressions, metrics.clicks, metrics.cost_micros,
                metrics.conversions, metrics.conversions_value,
@@ -39,6 +40,7 @@ def _campaign_metrics(client, cid, account, date_from, date_to) -> dict[str, dic
             "name": r.campaign.name,
             "status": r.campaign.status.name,
             "channel": r.campaign.advertising_channel_type.name,
+            "ai_max": bool(r.campaign.ai_max_setting.enable_ai_max),
             "optimization_score": round(r.campaign.optimization_score, 3) or None,
             "daily_budget": _micros(r.campaign_budget.amount_micros),
             "impressions": m.impressions,
@@ -132,6 +134,13 @@ def cmd_pulse(args: argparse.Namespace) -> None:
               if c["status"] == "ENABLED" and c["budget_lost_is"] > 0.1]
     if capped:
         warnings.append(f"Rozpočtem limitované kampaně (lost IS >10 %): {', '.join(capped)}")
+
+    ai_max_on = [c["name"] for c in campaigns_out
+                 if c["status"] == "ENABLED" and c["ai_max"]]
+    if ai_max_on:
+        warnings.append(f"AI Max zapnutý: {', '.join(ai_max_on)} — Google cílí i mimo zadaná "
+                        "klíčová slova (a podle nastavení přepisuje texty / mění vstupní "
+                        "stránky). Pokud to není záměr, vypni v UI nastavení kampaně.")
 
     data = {
         "account": {

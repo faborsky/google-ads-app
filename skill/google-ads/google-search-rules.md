@@ -57,4 +57,4 @@ CLI `match_type`: `exact` | `phrase` | `broad`.
 
 - **Classic keyword search** — the CLI's core (`campaign-create` → `ad-group-create` → `keyword-add` → `rsa-create`).
 - **DSA (Dynamic Search Ads)** — no keywords; Google targets + generates headlines from your pages (`dsa-setting` → `dsa-ad-group-create` → `dsa-create` → `webpage-target-add`). Great for long-tail coverage; ALWAYS pair with negatives and webpage exclusions.
-- **AI Max** — newest automation layer (keywordless intent matching); managed in the UI, experiments have an `ADOPT_AI_MAX` type.
+- **AI Max** — newest automation layer (keywordless intent matching); managed in the UI, experiments have an `ADOPT_AI_MAX` type. The web UI and Editor 2.14+ preselect it for new Search campaigns; `campaign-create` sets it OFF explicitly, `campaigns` flags it and `pulse` warns. Turn it on only as a deliberate, user-approved choice (in the UI).

@@ -17,7 +17,9 @@ Součástí repa je i [skill pro Claude Code](#skill-pro-claude-code-google-ads)
 
 ## 🆕 Co je nového
 
-Aktuální verze **2.3.0**: **developer token už není potřeba** (Google developer tokeny 9. 9. 2026 zrušil, přístupová úroveň teď patří Cloud projektu a návod níže je na to přepsaný), knihovna 35 (API zůstává v25), `bidding-set --portfolio` připojí kampaň k portfolio strategii, `campaign-create --no-search-partners` / `--presence-only`, opravy pro **Windows** (venv v Git Bash, UTF-8 výstup přes rouru) a srozumitelnější hlášky pro Explorer access a nové účty pod MCC. Díky přispěvatelům, kteří to nahlásili a poslali.
+Aktuální verze **2.4.0**: **AI Max zůstane vypnutý, dokud ho nechceš.** Webové rozhraní a Google Ads Editor 2.14+ ho u nové Search kampaně předvolí zapnutý (Google pak cílí i mimo zadaná klíčová slova a umí přepisovat texty a vstupní stránky). `campaign-create` ho teď výslovně vypíná, `campaigns` označí kampaně se zapnutým AI Max a `pulse` na ně upozorní. Zapnutí a vypnutí zůstává v UI.
+
+2.3.0: **developer token už není potřeba** (Google developer tokeny 9. 9. 2026 zrušil, přístupová úroveň teď patří Cloud projektu a návod níže je na to přepsaný), knihovna 35 (API zůstává v25), `bidding-set --portfolio` připojí kampaň k portfolio strategii, `campaign-create --no-search-partners` / `--presence-only`, opravy pro **Windows** (venv v Git Bash, UTF-8 výstup přes rouru) a srozumitelnější hlášky pro Explorer access a nové účty pod MCC. Díky přispěvatelům, kteří to nahlásili a poslali.
 
 2.2.0, **audit před zveřejněním**: API přepnuto na **v25** (knihovna 31.4), **opravené tiché no-op updaty** (`bidding-set max_conversions`/`manual_cpc`, `device-bid --modifier 0` a `conversion-update --primary no` dřív neudělaly nic, protože update maska vynechávala pole nastavená na výchozí hodnotu), **kvóta měřená klouzavě za 24 h** (jak ji měří Google; ne po kalendářních dnech), `./run.sh auth` **zapisuje refresh token rovnou do `.env`** (token už nejde přes terminál ani chat), **service account** jako alternativa OAuth (bez prohlížeče, bez 7denní expirace), čisté chybové hlášky místo tracebacků (expirovaný token, neschválený developer token…), `--json` funguje i za příkazem, konec hardcoded `LIMIT 500` v `pmax-search-terms`, **offline testovací sada (107 testů)** validující každý zápis proti reálným typům API v25, MIT licence. Předtím 2.1.0 (vizuální podpis) a 2.0.0 (velký refresh 19 → **85 příkazů**). Celá historie: **[CHANGELOG.md](CHANGELOG.md)**.
 
@@ -203,7 +205,7 @@ GOOGLE_ADS_LOGIN_CUSTOMER_ID_KLIENTB=...
 
 | Příkaz | Popis |
 |--------|-------|
-| `pulse <cid> [--days N] [--no-compare]` | **Přehled účtu v 5 operacích**: totály, per-kampaň, delty vs. předchozí okno, top movery, optimization score, počet doporučení, policy problémy + varování (rozbité měření, capnuté rozpočty). Výchozí okno 7 dní končící včerejškem |
+| `pulse <cid> [--days N] [--no-compare]` | **Přehled účtu v 5 operacích**: totály, per-kampaň, delty vs. předchozí okno, top movery, optimization score, počet doporučení, policy problémy + varování (rozbité měření, capnuté rozpočty, **zapnutý AI Max**). Výchozí okno 7 dní končící včerejškem |
 | `query <cid> --gaql "…"` | Libovolný GAQL dotaz (jádro reportingu) |
 | `report <cid> --entity campaign\|ad_group\|keyword --from --to` | Přednastavený výkonnostní report |
 | `changes <cid> [--days N] [--sweep] [--limit N]` | Kdo co změnil (≤30 dní, staré→nové, autor); `--sweep` = levný přehled co se hnulo (≤90 dní). API tu LIMIT vyžaduje (default 200, max 10 000); když výsledek narazí na limit, CLI upozorní |
@@ -221,8 +223,8 @@ GOOGLE_ADS_LOGIN_CUSTOMER_ID_KLIENTB=...
 
 | Příkaz | Popis |
 |--------|-------|
-| `campaigns <cid> [--status]` | Výpis search kampaní |
-| `campaign-create <cid> --name --budget [--bidding] [--target-cpa] [--target-roas] [--geo] [--language] [--no-search-partners] [--presence-only]` | Nová SEARCH kampaň + rozpočet + geo/jazyk atomicky, **startuje PAUSED** (výchozí cílení: ČR + čeština; partneři Vyhledávací sítě zapnutí a „přítomnost nebo zájem“, pokud je nevypneš) |
+| `campaigns <cid> [--status]` | Výpis search kampaní (označí kampaně se zapnutým AI Max) |
+| `campaign-create <cid> --name --budget [--bidding] [--target-cpa] [--target-roas] [--geo] [--language] [--no-search-partners] [--presence-only]` | Nová SEARCH kampaň + rozpočet + geo/jazyk atomicky, **startuje PAUSED** (výchozí cílení: ČR + čeština; partneři Vyhledávací sítě zapnutí a „přítomnost nebo zájem“, pokud je nevypneš; **AI Max se vždy nastaví na vypnuto**) |
 | `campaign-status <cid> <id> --status enabled\|paused\|removed [--force]` | Zapnout / pauznout / smazat (smazání jen z PAUSED!) |
 | `bidding-set <cid> <id> --strategy … [--target-cpa] [--target-roas]` | Bidding: `manual_cpc`, `max_conversions`, `max_conversion_value`, `target_cpa`, `target_roas` |
 | `bidding-set <cid> <id> --portfolio <bidding_strategy_id>` | Připojit kampaň k existující portfolio strategii (cíl se nastavuje na portfoliu) |
