@@ -17,7 +17,9 @@ Součástí repa je i [skill pro Claude Code](#skill-pro-claude-code-google-ads)
 
 ## 🆕 Co je nového
 
-Aktuální verze **2.4.0**: **AI Max zůstane vypnutý, dokud ho nechceš.** Webové rozhraní a Google Ads Editor 2.14+ ho u nové Search kampaně předvolí zapnutý (Google pak cílí i mimo zadaná klíčová slova a umí přepisovat texty a vstupní stránky). `campaign-create` ho teď výslovně vypíná, `campaigns` označí kampaně se zapnutým AI Max a `pulse` na ně upozorní. Zapnutí a vypnutí zůstává v UI.
+Aktuální verze **2.5.0**: **servisní účet bez souboru s klíčem.** Když tvoje Workspace organizace klíče k servisním účtům zakazuje, nastav `GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT` a appka si půjčí hodinové tokeny z tvého přihlášení v `gcloud`. Na disk nic tajného neukládá. Přispěl **@Valis1978**; pokryté offline testy, naživo jsem to znovu neověřoval. Pokud máš instalaci starší než 2.3.0, spusť po aktualizaci `./setup.sh` (knihovna 35).
+
+2.4.0: **AI Max zůstane vypnutý, dokud ho nechceš.** Webové rozhraní a Google Ads Editor 2.14+ ho u nové Search kampaně předvolí zapnutý (Google pak cílí i mimo zadaná klíčová slova a umí přepisovat texty a vstupní stránky). `campaign-create` ho teď výslovně vypíná, `campaigns` označí kampaně se zapnutým AI Max a `pulse` na ně upozorní. Zapnutí a vypnutí zůstává v UI.
 
 2.3.0: **developer token už není potřeba** (Google developer tokeny 9. 9. 2026 zrušil, přístupová úroveň teď patří Cloud projektu a návod níže je na to přepsaný), knihovna 35 (API zůstává v25), `bidding-set --portfolio` připojí kampaň k portfolio strategii, `campaign-create --no-search-partners` / `--presence-only`, opravy pro **Windows** (venv v Git Bash, UTF-8 výstup přes rouru) a srozumitelnější hlášky pro Explorer access a nové účty pod MCC. Díky přispěvatelům, kteří to nahlásili a poslali.
 

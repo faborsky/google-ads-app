@@ -17,7 +17,9 @@ The repo also ships a [Claude Code skill](#claude-code-skill-google-ads) that wr
 
 ## 🆕 What's new
 
-Current version **2.4.0**: **AI Max stays off unless you want it.** The web UI and Google Ads Editor 2.14+ preselect AI Max for new Search campaigns (Google then also targets beyond your keywords and can rewrite texts and landing pages). `campaign-create` now sets it to off explicitly, `campaigns` flags campaigns with AI Max on and `pulse` warns about them. Switching it on or off stays in the UI.
+Current version **2.5.0**: **service account without a key file.** If your Workspace organisation forbids service-account keys, set `GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT` and the app borrows 1-hour tokens from your local `gcloud` login. Nothing secret is written to disk. Contributed by **@Valis1978**; covered by offline tests, not re-verified live by the maintainer. Run `./setup.sh` after updating if your install predates 2.3.0 (library 35).
+
+2.4.0: **AI Max stays off unless you want it.** The web UI and Google Ads Editor 2.14+ preselect AI Max for new Search campaigns (Google then also targets beyond your keywords and can rewrite texts and landing pages). `campaign-create` now sets it to off explicitly, `campaigns` flags campaigns with AI Max on and `pulse` warns about them. Switching it on or off stays in the UI.
 
 2.3.0: **no developer token needed any more** (Google sunset developer tokens on 2026-09-09; the access level now belongs to your Cloud project, the setup guide below is rewritten for it), library 35 (API stays on v25), `bidding-set --portfolio` attaches a campaign to a portfolio bid strategy, `campaign-create --no-search-partners` / `--presence-only`, **Windows** fixes (Git Bash venv, UTF-8 output through a pipe) and clearer errors for Explorer access and new accounts under an MCC. Thanks to the contributors who reported and sent these.
 
