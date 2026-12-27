@@ -122,7 +122,7 @@ def _config_dict(account: str | None) -> dict:
             "Chybí přístupy v .env: " + ", ".join(m + suffix for m in missing)
             + ".\n  Postup: README.cs.md → Autentizace. Refresh token vygeneruje `./run.sh auth` "
             "(zapíše ho do .env sám); alternativa bez prohlížeče = service account "
-            "(GOOGLE_ADS_JSON_KEY_FILE_PATH)."
+            "(GOOGLE_ADS_JSON_KEY_FILE_PATH, nebo bez klíče GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT)."
         )
     # login_customer_id must be digits only (no dashes)
     if cfg["login_customer_id"]:
@@ -132,51 +132,45 @@ def _config_dict(account: str | None) -> dict:
     return cfg
 
 
-class _GcloudImpersonatedCredentials:
+def _gcloud_impersonated_credentials(service_account: str, gcloud_account: str | None,
+                                     scopes: list[str]):
     """google-auth credentials that mint 1-hour service-account tokens through
     the local gcloud login (`--impersonate-service-account`). The caller needs
     roles/iam.serviceAccountTokenCreator on the service account; nothing secret
     is written to disk by this app."""
 
-    def __new__(cls, *args, **kwargs):
-        # Defer the google.auth import so the CLI starts without it in OAuth mode.
-        from google.auth import credentials as ga_credentials
+    # Defer the google.auth import so the CLI starts without it in OAuth mode.
+    from google.auth import credentials as ga_credentials
 
-        class _Impl(ga_credentials.Credentials):
-            def __init__(self, service_account: str, gcloud_account: str | None, scopes: list[str]):
-                super().__init__()
-                self._service_account = service_account
-                self._gcloud_account = gcloud_account
-                self._scopes = scopes
+    class GcloudImpersonatedCredentials(ga_credentials.Credentials):
+        def refresh(self, request) -> None:
+            from google.auth.exceptions import RefreshError
 
-            def refresh(self, request) -> None:
-                from google.auth.exceptions import RefreshError
-
-                cmd = [
-                    "gcloud", "auth", "print-access-token",
-                    f"--impersonate-service-account={self._service_account}",
-                    "--scopes=" + ",".join(self._scopes),
-                ]
-                if self._gcloud_account:
-                    cmd.append(f"--account={self._gcloud_account}")
-                try:
-                    done = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
-                except (OSError, subprocess.TimeoutExpired) as ex:
-                    raise RefreshError(f"gcloud se nepodařilo spustit: {ex}") from None
-                token = done.stdout.strip()
-                if done.returncode != 0 or not token:
-                    reason = "Reauthentication" if "Reauthentication" in done.stderr else "jiná chyba"
-                    raise RefreshError(
-                        f"gcloud nevydal token pro {self._service_account} ({reason}). "
-                        f"Spusť `gcloud auth login {self._gcloud_account or ''} --no-activate`."
-                    )
-                self.token = token
-                self.expiry = (
-                    datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
-                    + datetime.timedelta(minutes=50)
+            cmd = [
+                "gcloud", "auth", "print-access-token",
+                f"--impersonate-service-account={service_account}",
+                "--scopes=" + ",".join(scopes),
+            ]
+            if gcloud_account:
+                cmd.append(f"--account={gcloud_account}")
+            try:
+                done = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+            except (OSError, subprocess.TimeoutExpired) as ex:
+                raise RefreshError(f"gcloud se nepodařilo spustit: {ex}") from None
+            token = done.stdout.strip()
+            if done.returncode != 0 or not token:
+                reason = "Reauthentication" if "Reauthentication" in done.stderr else "jiná chyba"
+                raise RefreshError(
+                    f"gcloud nevydal token pro {service_account} ({reason}). "
+                    f"Spusť `gcloud auth login {gcloud_account or ''} --no-activate`."
                 )
+            self.token = token
+            self.expiry = (
+                datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+                + datetime.timedelta(minutes=50)
+            )
 
-        return _Impl(*args, **kwargs)
+    return GcloudImpersonatedCredentials()
 
 
 def _get_client(account: str | None):
@@ -192,7 +186,7 @@ def _get_client(account: str | None):
     cfg = _config_dict(account)
     impersonate = _env("GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT", account)
     if impersonate:
-        creds = _GcloudImpersonatedCredentials(
+        creds = _gcloud_impersonated_credentials(
             impersonate, _env("GOOGLE_ADS_GCLOUD_ACCOUNT", account), SCOPES
         )
         return GoogleAdsClient(

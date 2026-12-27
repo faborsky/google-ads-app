@@ -30,7 +30,7 @@ def test_refresh_uses_gcloud_and_never_keeps_stderr(monkeypatch):
         return SimpleNamespace(returncode=0, stdout="ya29.token\n", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    creds = api._GcloudImpersonatedCredentials("sa@x.iam.gserviceaccount.com", "me@x.cz", api.SCOPES)
+    creds = api._gcloud_impersonated_credentials("sa@x.iam.gserviceaccount.com", "me@x.cz", api.SCOPES)
     creds.refresh(None)
     assert creds.token == "ya29.token" and creds.expiry is not None
     assert "--impersonate-service-account=sa@x.iam.gserviceaccount.com" in calls[0]
@@ -44,7 +44,7 @@ def test_refresh_failure_is_a_refresh_error(monkeypatch):
         subprocess, "run",
         lambda *a, **k: SimpleNamespace(returncode=1, stdout="", stderr="Reauthentication failed"),
     )
-    creds = api._GcloudImpersonatedCredentials("sa@x.iam.gserviceaccount.com", "me@x.cz", api.SCOPES)
+    creds = api._gcloud_impersonated_credentials("sa@x.iam.gserviceaccount.com", "me@x.cz", api.SCOPES)
     with pytest.raises(RefreshError, match="Reauthentication"):
         creds.refresh(None)
 
@@ -59,5 +59,5 @@ def test_client_builds_without_developer_token(monkeypatch):
         lambda *a, **k: pytest.fail("building the client must not call gcloud"),
     )
     client = api._get_client(None)
-    assert client.credentials.__class__.__name__ == "_Impl"
+    assert client.credentials.__class__.__name__ == "GcloudImpersonatedCredentials"
     assert not client.developer_token

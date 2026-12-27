@@ -13,7 +13,7 @@ Python CLI for managing Google Ads **search** campaigns via the official `google
 
 The implementation is a package under `gads/`; `google_ads_cli.py` is a thin entrypoint.
 
-- `gads/api.py` — **engine**: `.env` config + multi-account resolution (`_env` suffixes), two auth modes (installed-app OAuth refresh token **or** service account via `GOOGLE_ADS_JSON_KEY_FILE_PATH`), client factory with clean auth errors (`_get_client`: invalid_grant/invalid_client → actionable message, never a traceback), the **sliding-24 h quota guard** (`.quota/<account>.json` event log, hard stop BEFORE the cap), QPS retry with back-off (`_execute_with_retry`; transient transport errors retried for reads only), `_run_query` (search_stream, 1 op/request), `_run_mutation` (validate-only default, dry-runs counted too), **presence-aware `_field_mask`**, `_require_paused_before_remove` (the no-undelete brake), `_atomic_write_text`.
+- `gads/api.py` — **engine**: `.env` config + multi-account resolution (`_env` suffixes), three auth modes (installed-app OAuth refresh token, service account via `GOOGLE_ADS_JSON_KEY_FILE_PATH`, or keyless service account via `GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT`), client factory with clean auth errors (`_get_client`: invalid_grant/invalid_client → actionable message, never a traceback), the **sliding-24 h quota guard** (`.quota/<account>.json` event log, hard stop BEFORE the cap), QPS retry with back-off (`_execute_with_retry`; transient transport errors retried for reads only), `_run_query` (search_stream, 1 op/request), `_run_mutation` (validate-only default, dry-runs counted too), **presence-aware `_field_mask`**, `_require_paused_before_remove` (the no-undelete brake), `_atomic_write_text`.
 - `gads/formatting.py` — micros⇄CZK, JSON output, `_die`/`_err`, `_row_to_dict`.
 - `gads/lint.py` — **preflight lint**: RSA/asset text limits (hard fail) + editorial-policy style checks (warnings) BEFORE any API call.
 - `gads/commands/*.py` — one module per domain (`account`, `pulse`, `reporting`, `research`, `campaigns`, `groups`, `ads`, `keywords`, `budgets`, `targeting`, `assets`, `audiences`, `sharedsets`, `labels`, `conversions`, `recommendations`, `dsa`, `pmax`, `experiments`, `auth`).
@@ -25,9 +25,10 @@ No shared mutable module state — commands take everything from `args`; quota s
 
 ## Authentication & accounts
 
-Two modes, both from `.env` (see README → Authentication for the walkthrough):
+Three modes, all from `.env` (see README → Authentication for the walkthrough):
 - **Installed-app OAuth2**: OAuth client id/secret + refresh token + MCC `login_customer_id`. `./run.sh auth` runs the browser flow and **writes the refresh token into `.env`** (atomic, 600; `--print` to show instead). OAuth consent screen must be **In production** — in Testing mode refresh tokens expire after 7 days (`invalid_grant`). The consent screen now lives under **Google Auth Platform** (`console.cloud.google.com/auth/audience` for publishing status, `/auth/clients` for the Desktop-app client), not the old "APIs & Services → OAuth consent screen" path.
 - **Service account**: `GOOGLE_ADS_JSON_KEY_FILE_PATH` (+ optional `GOOGLE_ADS_IMPERSONATED_EMAIL`); the SA e-mail is added as a user of the Google Ads/MCC account. No browser, no expiry — preferred for automations. The library picks the flow by which keys are PRESENT, so `_config_dict` omits the unused trio.
+- **Keyless service account**: `GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT` (+ optional `GOOGLE_ADS_GCLOUD_ACCOUNT`) wins over the other two. `_gcloud_impersonated_credentials` asks the local `gcloud` for a 1-hour token on every refresh, nothing is written to disk. For organisations that forbid service-account keys; not suited to machines without a `gcloud` login.
 
 Multi-account via env suffixes (`GOOGLE_ADS_REFRESH_TOKEN_<NAME>` → `--account <name>`); `_env()` resolves named variant first. Target customer ID is a positional arg (dashes stripped by `_clean_id`). Money is **micros** on the API (`_micros`/`_to_micros` convert).
 
