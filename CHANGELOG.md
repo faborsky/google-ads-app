@@ -2,6 +2,11 @@
 
 Verze aplikace je v `gads/__init__.py` (`__version__`, SemVer). Formát vychází z [Keep a Changelog](https://keepachangelog.com/). Datum je vydání dané verze.
 
+## [Nevydáno]
+
+### Přidáno
+- **Přihlášení přes servisní účet bez klíče** (#2, #5, přispěl @Valis1978): `GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT` (+ volitelně `GOOGLE_ADS_GCLOUD_ACCOUNT`). Hodinový token vydá místní `gcloud`, na disk se nic tajného neukládá. Pro organizace se zakázanými klíči k servisním účtům.
+
 ## [2.4.0] — 2026-12-09 — AI Max pod kontrolou 🛑
 
 ### Přidáno

@@ -172,7 +172,7 @@ class _GcloudImpersonatedCredentials:
                     )
                 self.token = token
                 self.expiry = (
-                    datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
+                    datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
                     + datetime.timedelta(minutes=50)
                 )
 

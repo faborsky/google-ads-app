@@ -15,10 +15,10 @@ def test_config_does_not_require_oauth_keys(monkeypatch):
                 "GOOGLE_ADS_JSON_KEY_FILE_PATH"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.delenv("GOOGLE_ADS_DEVELOPER_TOKEN", raising=False)
-    monkeypatch.setenv("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "905-065-6850")
+    monkeypatch.setenv("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "123-456-7890")
     monkeypatch.setenv("GOOGLE_ADS_IMPERSONATE_SERVICE_ACCOUNT", "sa@example.iam.gserviceaccount.com")
     cfg = api._config_dict(None)
-    assert cfg["login_customer_id"] == "9050656850"
+    assert cfg["login_customer_id"] == "1234567890"
     assert "refresh_token" not in cfg and "json_key_file_path" not in cfg
 
 
